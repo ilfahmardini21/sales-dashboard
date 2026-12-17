@@ -91,6 +91,47 @@ fig = px.bar(
 fig.update_yaxes(tickprefix="$", tickformat=",.0f")
 st.plotly_chart(fig, use_container_width=True)
 
+# Side-by-side charts: Sales Trend (line) and Sales by Product (donut)
+chart_col1, chart_col2 = st.columns(2)
+
+with chart_col1:
+    df_trend = df_filtered.groupby("Bulan", as_index=False, sort=False)["Penjualan"].sum()
+    urutan_bulan = df_trend["Bulan"].tolist()
+    fig_trend = px.line(
+        df_trend,
+        x="Bulan",
+        y="Penjualan",
+        markers=True,
+        title="Sales Trend",
+        category_orders={"Bulan": urutan_bulan},
+        labels={
+            "Bulan": "Month",
+            "Penjualan": "Sales ($)",
+        }
+    )
+    fig_trend.update_yaxes(tickprefix="$", tickformat=",.0f")
+    st.plotly_chart(fig_trend, use_container_width=True)
+
+with chart_col2:
+    df_product = df_filtered.groupby("Produk", as_index=False, sort=False)["Penjualan"].sum()
+    fig_donut = px.pie(
+        df_product,
+        names="Produk",
+        values="Penjualan",
+        hole=0.4,
+        title="Sales by Product",
+        labels={
+            "Produk": "Product",
+            "Penjualan": "Sales ($)",
+        }
+    )
+    fig_donut.update_traces(
+        textposition="inside",
+        textinfo="percent",
+        hovertemplate="%{label}<br>Sales: $%{value:,.0f}<br>%{percent}<extra></extra>"
+    )
+    st.plotly_chart(fig_donut, use_container_width=True)
+
 # Raw data table at the bottom
 st.subheader("Raw Data")
 st.dataframe(
